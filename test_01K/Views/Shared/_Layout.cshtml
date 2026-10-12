@@ -21,7 +21,7 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Index" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
@@ -31,12 +31,28 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Admin">Admin</a>
                             </li>
+                            <li class="nav-item">
+                                <!-- Se corrigió el asp-controller a TicketStatus y el texto visible -->
+                                <a class="nav-link" asp-controller="TicketStatus" asp-action="Index">Estatus Tickets</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="catalogosDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Catálogos
+                                </a><ul class="dropdown-menu" aria-labelledby="catalogosDropdown">
+                                   <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="TicketStatus" asp-action="Index">Status</a>
+                                   </li>
+                                   </ul>
+                             </li>
                         }
 
                         @if (User.IsInRole("User"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="User">Users</a>
+                            </li>
+                            <li class="nav-item">
+                                <!-- Se corrigió aquí también -->
+                                <a class="nav-link" asp-controller="TicketStatus" asp-action="Index">Estatus Tickets</a>
                             </li>
                         }
                         <partial name="_LoginPartial" />
