@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace test_01K.Views.PriorityTicket
+namespace test_01K.Views.Shared
 {
-    public class IndexModel : PageModel
+    public class _TicketPriorityModel : PageModel
     {
         public void OnGet()
         {

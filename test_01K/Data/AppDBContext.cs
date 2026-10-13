@@ -8,6 +8,7 @@ namespace test_01K.Data
     {
         // Constructor necesario para ASP.NET Core
         public DbSet<StatusTicket> StatusTicket { get; set;  }
+        public DbSet<PriorityTicket> PriorityTicket {get; set; }
         public AppDBContext(DbContextOptions<AppDBContext> options)
             : base(options)
         {
