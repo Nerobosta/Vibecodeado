@@ -9,11 +9,13 @@ namespace test_01K.Controllers
     {
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
 
-        public AccountController(UserManager<User> userManager, SignInManager<User> signInManager)
+        public AccountController(UserManager<User> userManager, SignInManager<User> signInManager, RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _roleManager = roleManager;
         }
 
         public IActionResult Index()
@@ -33,9 +35,18 @@ namespace test_01K.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+                var user = await _userManager.FindByEmailAsync(model.Email)
+                           ?? await _userManager.FindByNameAsync(model.Email);
+                var result = user == null
+                    ? Microsoft.AspNetCore.Identity.SignInResult.Failed
+                    : await _signInManager.PasswordSignInAsync(user.UserName!, model.Password, model.RememberMe, lockoutOnFailure: true);
                 if (result.Succeeded)
                 {
+                    if (await _userManager.IsInRoleAsync(user!, "Administrador") || await _userManager.IsInRoleAsync(user!, "Admin"))
+                    {
+                        return RedirectToAction("Admin", "Home");
+                    }
+
                     return RedirectToAction("Index", "Home");
                 }
                 ModelState.AddModelError(string.Empty, "Intento de inicio de sesión no válido.");
@@ -68,6 +79,31 @@ namespace test_01K.Controllers
 
                 if (result.Succeeded)
                 {
+                    if (!await _roleManager.RoleExistsAsync("Usuario"))
+                    {
+                        var createRoleResult = await _roleManager.CreateAsync(new IdentityRole("Usuario"));
+                        if (!createRoleResult.Succeeded)
+                        {
+                            await _userManager.DeleteAsync(user);
+                            foreach (var error in createRoleResult.Errors)
+                            {
+                                ModelState.AddModelError(string.Empty, error.Description);
+                            }
+                            return View(model);
+                        }
+                    }
+
+                    var roleResult = await _userManager.AddToRoleAsync(user, "Usuario");
+                    if (!roleResult.Succeeded)
+                    {
+                        await _userManager.DeleteAsync(user);
+                        foreach (var error in roleResult.Errors)
+                        {
+                            ModelState.AddModelError(string.Empty, error.Description);
+                        }
+                        return View(model);
+                    }
+
                     await _signInManager.SignInAsync(user, isPersistent: false);
                     return RedirectToAction("Index", "Home");
                 }
@@ -84,68 +120,53 @@ namespace test_01K.Controllers
         [HttpGet]
         public IActionResult VerifyEmail()
         {
-            return View();
+            // No existe un servicio de envío de enlaces de restablecimiento.
+            // No permitir cambio de contraseña solo con conocer el correo.
+            return RedirectToAction(nameof(Login));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VerifyEmail(VerifyEmailViewModel model)
+        public IActionResult VerifyEmail(VerifyEmailViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
-            var user = await _userManager.FindByEmailAsync(model.Email);
-
-            if (user == null)
-            {
-                ModelState.AddModelError("", "User not found");
-                return View(model);
-            }
-
-            return RedirectToAction("ChangePassword", "Account", new { email = user.Email });
+            return RedirectToAction(nameof(Login));
         }
 
+        [Microsoft.AspNetCore.Authorization.Authorize]
         [HttpGet]
-        public IActionResult ChangePassword(string email)
+        public async Task<IActionResult> ChangePassword()
         {
-            if (string.IsNullOrEmpty(email))
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
             {
-                return RedirectToAction("VerifyEmail");
+                return Challenge();
             }
 
-            var model = new ChangePasswordViewModel { Email = email };
+            var model = new ChangePasswordViewModel();
             return View(model);
         }
 
+        [Microsoft.AspNetCore.Authorization.Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
         {
             if (!ModelState.IsValid)
             {
-                ModelState.AddModelError("", "Something went wrong");
                 return View(model);
             }
 
-            // Se corrigió 'userManager' por '_userManager'
-            var user = await _userManager.FindByEmailAsync(model.Email);
-
+            var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                ModelState.AddModelError("", "User not found!");
-                return View(model);
+                return Challenge();
             }
 
-            var result = await _userManager.RemovePasswordAsync(user);
+            var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
             if (result.Succeeded)
             {
-                result = await _userManager.AddPasswordAsync(user, model.NewPassword);
-                if (result.Succeeded)
-                {
-                    return RedirectToAction("Login", "Account");
-                }
+                await _signInManager.RefreshSignInAsync(user);
+                return RedirectToAction("Index", "Home");
             }
 
             foreach (var error in result.Errors)
@@ -155,6 +176,7 @@ namespace test_01K.Controllers
 
             return View(model);
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()

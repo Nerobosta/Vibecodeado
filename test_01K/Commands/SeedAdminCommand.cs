@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using System.Text;
 using test_01K.Models;
-using Microsoft.Extensions.DependencyInjection; // <-- Agrega esta línea
-using test_01K.Commands; // O el namespace exacto que tenga ICommand.cs
+using test_01K.Commands;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 
 namespace HelpDeskWeb.Commands
 {
-    public class SeedAdminCommand: ICommand
+    public class SeedAdminCommand : ICommand
     {
         public string Name => "seed:admin";
 
@@ -14,80 +14,83 @@ namespace HelpDeskWeb.Commands
         {
             var userManager = services.GetRequiredService<UserManager<User>>();
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+            var configuration = services.GetRequiredService<IConfiguration>();
 
-            // Permite pasar --email como argumento, o pedirlo interactivo
-            var email = GetArgValue(args, "--email");
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                Console.Write("Email del administrador: ");
-                email = Console.ReadLine();
-            }
+            // Configurar con User Secrets o un gestor de secretos; no guardar contraseñas en appsettings.
+            var email = configuration["Admin:Email"];
+            var password = configuration["Admin:Password"];
 
-            if (!await roleManager.RoleExistsAsync("Administrador"))
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                Console.WriteLine("El rol Administrador no existe. Corré 'seed:roles' primero.");
+                Console.WriteLine("Faltan Admin:Email y/o Admin:Password. Configúralos mediante User Secrets o un gestor de secretos.");
                 return;
             }
 
-            var existing = await userManager.FindByEmailAsync(email!);
-            if (existing != null)
+            foreach (var roleName in new[] { "Administrador", "Admin" })
             {
-                Console.WriteLine("Ya existe un usuario con ese email.");
-                return;
+                if (!await roleManager.RoleExistsAsync(roleName))
+                {
+                    var roleResult = await roleManager.CreateAsync(new IdentityRole(roleName));
+                    if (!roleResult.Succeeded)
+                    {
+                        Console.WriteLine($"No se pudo crear el rol {roleName}: {string.Join(", ", roleResult.Errors.Select(error => error.Description))}");
+                        return;
+                    }
+                }
             }
 
-            Console.Write("Contraseña: ");
-            var password = ReadPasswordMasked();
+            var user = await userManager.FindByEmailAsync(email);
+            var created = user == null;
 
-            var user = new User
+            if (user == null)
             {
-                UserName = email,
-                Email = email,
-                FullName = "Administrador",
-                EmailConfirmed = true
-            };
+                user = new User
+                {
+                    UserName = email,
+                    Email = email,
+                    FullName = "Administrador",
+                    EmailConfirmed = true
+                };
 
-            var result = await userManager.CreateAsync(user, password);
-
-            if (result.Succeeded)
-            {
-                await userManager.AddToRoleAsync(user, "Administrador");
-                Console.WriteLine("Usuario administrador creado correctamente.");
+                var result = await userManager.CreateAsync(user, password);
+                if (!result.Succeeded)
+                {
+                    foreach (var error in result.Errors)
+                    {
+                        Console.WriteLine($"Error: {error.Description}");
+                    }
+                    return;
+                }
             }
             else
             {
-                foreach (var error in result.Errors)
-                    Console.WriteLine($"Error: {error.Description}");
+                // El secreto configurado define explícitamente la credencial de este administrador.
+                var resetToken = await userManager.GeneratePasswordResetTokenAsync(user);
+                var resetResult = await userManager.ResetPasswordAsync(user, resetToken, password);
+                if (!resetResult.Succeeded)
+                {
+                    foreach (var error in resetResult.Errors)
+                    {
+                        Console.WriteLine($"No se pudo actualizar la contraseña: {error.Description}");
+                    }
+                    return;
+                }
             }
-        }
 
-        private static string? GetArgValue(string[] args, string key)
-        {
-            var index = Array.IndexOf(args, key);
-            return (index >= 0 && index + 1 < args.Length) ? args[index + 1] : null;
-        }
-
-        private static string ReadPasswordMasked()
-        {
-            var password = new StringBuilder();
-            ConsoleKeyInfo key;
-            do
+            foreach (var roleName in new[] { "Administrador", "Admin" })
             {
-                key = Console.ReadKey(true);
-                if (key.Key != ConsoleKey.Enter && key.Key != ConsoleKey.Backspace)
+                if (!await userManager.IsInRoleAsync(user, roleName))
                 {
-                    password.Append(key.KeyChar);
-                    Console.Write("*");
+                    var roleResult = await userManager.AddToRoleAsync(user, roleName);
+                    if (!roleResult.Succeeded)
+                    {
+                        Console.WriteLine($"No se pudo asignar el rol {roleName}: {string.Join(", ", roleResult.Errors.Select(error => error.Description))}");
+                        return;
+                    }
                 }
-                else if (key.Key == ConsoleKey.Backspace && password.Length > 0)
-                {
-                    password.Remove(password.Length - 1, 1);
-                    Console.Write("\b \b");
-                }
-            } while (key.Key != ConsoleKey.Enter);
+            }
 
-            Console.WriteLine();
-            return password.ToString();
+            Console.WriteLine(created ? "Usuario administrador creado y roles asignados." : "Roles de administrador asignados al usuario existente.");
         }
     }
 }

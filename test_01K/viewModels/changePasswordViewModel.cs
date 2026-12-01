@@ -4,20 +4,21 @@ namespace test_01K.viewModels
 {
     public class ChangePasswordViewModel
     {
-        [Required(ErrorMessage = "Email required")]
-        [EmailAddress]
-        public string Email { get; set; }
-
-        [Required(ErrorMessage = "Password required")]
-        [StringLength(40, MinimumLength = 8, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.")]
+        [Required(ErrorMessage = "La contraseña actual es obligatoria.")]
         [DataType(DataType.Password)]
-        [Display(Name = "New Password")]
-        [Compare("ConfirmNewPassword", ErrorMessage = "Password doesn't match")] // 👈 Corregido a "ConfirmNewPassword"
-        public string NewPassword { get; set; }
+        [Display(Name = "Contraseña actual")]
+        public string CurrentPassword { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Confirm Password Required")]
+        [Required(ErrorMessage = "La nueva contraseña es obligatoria.")]
+        [StringLength(100, MinimumLength = 12, ErrorMessage = "La contraseña debe tener entre {2} y {1} caracteres.")]
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm Password")] // 👈 Corregido el texto
-        public string ConfirmNewPassword { get; set; }
+        [Display(Name = "Nueva contraseña")]
+        [Compare("ConfirmNewPassword", ErrorMessage = "Las contraseñas no coinciden.")]
+        public string NewPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Confirma la nueva contraseña.")]
+        [DataType(DataType.Password)]
+        [Display(Name = "Confirmar nueva contraseña")]
+        public string ConfirmNewPassword { get; set; } = string.Empty;
     }
 }

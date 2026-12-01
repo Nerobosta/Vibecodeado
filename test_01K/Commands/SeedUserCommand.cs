@@ -23,9 +23,9 @@ namespace test_01K.Commands
                 email = Console.ReadLine();
             }
 
-            if (!await roleManager.RoleExistsAsync("User"))
+            if (!await roleManager.RoleExistsAsync("Usuario"))
             {
-                Console.WriteLine("El rol 'User' no existe. Corre 'seed:roles' primero.");
+                Console.WriteLine("El rol 'Usuario' no existe. Corre 'seed:roles' primero.");
                 return;
             }
 
@@ -53,7 +53,7 @@ namespace test_01K.Commands
 
             if (result.Succeeded)
             {
-                await userManager.AddToRoleAsync(user, "User");
+                await userManager.AddToRoleAsync(user, "Usuario");
                 Console.WriteLine("Usuario estándar creado correctamente.");
             }
             else

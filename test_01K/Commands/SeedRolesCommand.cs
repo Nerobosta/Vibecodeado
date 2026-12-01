@@ -10,13 +10,19 @@ namespace test_01K.Commands
         {
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-            string[] roles = { "Administrador", "Usuario" };
+            // Conserva los nombres antiguos para no invalidar cuentas ya existentes.
+            string[] roles = { "Administrador", "Admin", "Usuario", "User" };
 
             foreach (var role in roles)
             {
                 if (!await roleManager.RoleExistsAsync(role))
                 {
-                    await roleManager.CreateAsync(new IdentityRole(role));
+                    var result = await roleManager.CreateAsync(new IdentityRole(role));
+                    if (!result.Succeeded)
+                    {
+                        Console.WriteLine($"No se pudo crear el rol {role}: {string.Join(", ", result.Errors.Select(error => error.Description))}");
+                        return;
+                    }
                     Console.WriteLine($"Rol creado: {role}");
                 }
                 else

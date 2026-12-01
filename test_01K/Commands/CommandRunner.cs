@@ -7,7 +7,7 @@ namespace test_01K.Commands
         {
             if (args.Length == 0) return false;
 
-            var commands = new List<ICommand>
+            var availableCommands = new List<ICommand>
         {
             new SeedRolesCommand(),
             new SeedAdminCommand(),
@@ -15,17 +15,17 @@ namespace test_01K.Commands
             // agregás nuevos comandos acá a futuro
         };
 
-            var commandName = args[0];
-            var command = commands.FirstOrDefault(c => c.Name == commandName);
+            var requestedName = args[0];
+            var selectedCommand = availableCommands.FirstOrDefault(candidate => candidate.Name == requestedName);
 
-            if (command == null)
+            if (selectedCommand == null)
             {
-                Console.WriteLine($"Comando no reconocido: {commandName}");
-                Console.WriteLine("Comandos disponibles: " + string.Join(", ", commands.Select(c => c.Name)));
+                Console.WriteLine($"Comando no reconocido: {requestedName}");
+                Console.WriteLine("Comandos disponibles: " + string.Join(", ", availableCommands.Select(candidate => candidate.Name)));
                 return true; // se consumió el arg aunque no se reconoció el comando
             }
 
-            await command.ExecuteAsync(services, args.Skip(1).ToArray());
+            await selectedCommand.ExecuteAsync(services, args.Skip(1).ToArray());
             return true;
         }
     }

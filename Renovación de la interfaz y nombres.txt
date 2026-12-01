@@ -1,0 +1,28 @@
+Renovación de la interfaz y nombres seguros
+Understanding
+Actualizar la aplicación ASP.NET MVC manteniendo su comportamiento: aplicar una paleta nueva, una apariencia más cuadrada en todas las vistas y reducir de forma prudente el código de presentación. Renombrar identificadores y archivos no esenciales ajenos a la BD, sin modificar nombres utilizados por el esquema, EF, Identity o contratos externos.
+
+Assumptions
+Se excluyen wwwroot/lib, migraciones y artefactos generados.
+Se preservan nombres de entidades/campos/configuración de BD, rutas, acciones MVC, propiedades de modelos y contratos API; solo se cambian identificadores internos seguros.
+La nueva paleta se elegirá para ser coherente y accesible, dado que no hay colores prescritos.
+El renombrado debe ser funcional, no cosmético: se actualizan referencias y se verifica compilación.
+Approach
+Primero revisar el layout común, estilos, formularios/listados y las áreas de código candidatas a cambio de nombres. Después definir tokens de color y formas en el CSS compartido, aplicarlos también a páginas de cuenta y CRUD sin alterar sus flujos, y condensar reglas redundantes de UI cuando resulte seguro. Renombrar únicamente archivos auxiliares no esenciales e identificadores internos no relacionados con persistencia, manteniendo intactos contratos y recursos de terceros. Validar con build y pruebas disponibles.
+
+Key Files
+test_01K/Views/Shared/_Layout.cshtml - layout global y referencias a estilos/scripts.
+test_01K/Views/Shared/_AccountLayout.cshtml - marco visual de autenticación.
+test_01K/wwwroot/css/site.css y account.css - estilos globales y de cuenta.
+test_01K/Views - páginas CRUD y cuenta a uniformar.
+test_01K/Controllers y test_01K/Commands - identificar renombres internos seguros.
+Risks & Open Questions
+La petición de renombrar todos los símbolos no-BD puede afectar rutas y binding si se cambian APIs públicas; esos nombres se conservarán para asegurar compatibilidad.
+Las vistas pueden tener estilos inline propios, que habrá que localizar antes de sustituirlos.
+Steps
+Revisar layout, CSS y vistas de interfaz existentes.
+Identificar nombres internos y archivos auxiliares seguros para renombrar.
+Actualizar estilos compartidos con la paleta elegida y estética cuadrada.
+Homogeneizar las vistas de cuenta y gestión sin cambiar sus flujos.
+Renombrar auxiliares e identificadores internos no relacionados con BD y ajustar referencias.
+Compilar y ejecutar las pruebas disponibles.

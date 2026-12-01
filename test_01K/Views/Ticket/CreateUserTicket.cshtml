@@ -1,0 +1,32 @@
+﻿@model test_01K.viewModels.CreateUserTicketViewModel
+
+@{
+    ViewData["Title"] = "Create User Ticket";
+}
+
+<h1>Crear Ticket</h1>
+
+<form asp-controller="Ticket" asp-action="CreateUserTicket" method="post">
+    <div class="form-group">
+        <label asp-for="Title" class="control-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Description" class="control-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-controller="Ticket" asp-action="MyTickets" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

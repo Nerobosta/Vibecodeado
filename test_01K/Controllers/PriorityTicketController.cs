@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using test_01K.Data;
 using test_01K.Models;
 
 namespace test_01K.Controllers
 {
+    [Authorize(Roles = "Administrador,Admin")]
     public class PriorityTicketController : Controller
     {
         private readonly AppDBContext _context;

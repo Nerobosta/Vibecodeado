@@ -230,7 +230,7 @@ namespace test_01K.Migrations
                     b.Property<string>("AssignedToId")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<DateTime>("ClosedAt")
+                    b.Property<DateTime?>("ClosedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ClosedById")
@@ -248,13 +248,13 @@ namespace test_01K.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("DueDate")
+                    b.Property<DateTime?>("DueDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("PriorityId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("ResolveAt")
+                    b.Property<DateTime?>("ResolveAT")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ResolvedById")
@@ -273,7 +273,7 @@ namespace test_01K.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime>("UpdateAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");

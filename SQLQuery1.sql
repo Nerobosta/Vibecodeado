@@ -1,0 +1,1 @@
+﻿INSERT INTO StatusTicket (Name) VALUES ('Abierto');

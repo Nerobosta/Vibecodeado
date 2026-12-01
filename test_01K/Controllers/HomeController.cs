@@ -17,12 +17,12 @@ namespace test_01K.Controllers
         {
             return View();
         }
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Administrador,Admin")]
         public IActionResult Admin()
         {
             return View();
         }
-        [Authorize(Roles = "User")]
+        [Authorize(Roles = "Usuario,User")]
         public IActionResult User()
         {
             return View();

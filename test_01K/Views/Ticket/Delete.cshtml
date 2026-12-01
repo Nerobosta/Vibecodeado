@@ -1,0 +1,23 @@
+@model test_01K.Models.Ticket
+
+@{
+    ViewData["Title"] = "Borrar ticket";
+}
+
+<h1>Borrar ticket</h1>
+<p>¿Seguro que quieres borrar este ticket?</p>
+<dl class="row">
+    <dt class="col-sm-2">Número</dt>
+    <dd class="col-sm-10">@Model.TicketNumber</dd>
+    <dt class="col-sm-2">Título</dt>
+    <dd class="col-sm-10">@Model.Title</dd>
+    <dt class="col-sm-2">Estado</dt>
+    <dd class="col-sm-10">@(Model.Status?.Name ?? "Sin estado")</dd>
+    <dt class="col-sm-2">Prioridad</dt>
+    <dd class="col-sm-10">@(Model.Priority?.Name ?? "Sin prioridad")</dd>
+</dl>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-danger">Borrar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

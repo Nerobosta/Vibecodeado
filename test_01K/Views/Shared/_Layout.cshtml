@@ -27,12 +27,15 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                        @if (User.IsInRole("Admin"))
+                        @if (User.IsInRole("Admin") || User.IsInRole("Administrador"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Admin">Admin</a>
                             </li>
-                            
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Ticket" asp-action="Index">Gestión de tickets</a>
+                            </li>
+
                             <!-- Menú Catálogos -->
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-dark" href="#" id="catalogosDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -49,13 +52,25 @@
                             </li>
                         }
 
-                        @if (User.IsInRole("User"))
+                        @if (User.IsInRole("User") || User.IsInRole("Usuario"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="User">Users</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="TicketStatus" asp-action="Index">Estatus Tickets</a>
+                                <a class="nav-link text-dark" asp-controller="Ticket" asp-action="CreateUserTicket">Crear Ticket</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Ticket" asp-action="MyTickets">Mis Tickets</a>
+                            </li>
+                        }
+                        @if (User.Identity != null && User.Identity.IsAuthenticated && !User.IsInRole("Admin") && !User.IsInRole("Administrador"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Ticket" asp-action="CreateUserTicket">Crear Ticket</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Ticket" asp-action="MyTickets">Mis Tickets</a>
                             </li>
                         }
                         <partial name="_LoginPartial" />

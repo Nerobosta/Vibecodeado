@@ -1,10 +1,11 @@
 ﻿using test_01K.Data;
 using test_01K.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Identity.Client;
 
 namespace HelpDeskWeb.Controllers
 {
+    [Authorize(Roles = "Administrador,Admin")]
     public class TicketStatusController : Controller
     {
         private AppDBContext AppDBContext;
@@ -14,6 +15,19 @@ namespace HelpDeskWeb.Controllers
             AppDBContext = DbContext;
         }
 
+        [HttpGet]
+        public IActionResult Details(int id)
+        {
+            var ticketStatus = AppDBContext.StatusTicket// (o el nombre de tu DbSet para los estados)
+                .FirstOrDefault(s => s.Id == id);
+
+            if (ticketStatus == null)
+            {
+                return NotFound();
+            }
+
+            return View(ticketStatus);
+        }
         public IActionResult Index()
         {
             List<StatusTicket> ticketStatus = AppDBContext.StatusTicket.ToList();
@@ -48,6 +62,7 @@ namespace HelpDeskWeb.Controllers
             return View(ticketStatus);
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(StatusTicket ticketStatus)
         {
             if (ModelState.IsValid)
@@ -60,6 +75,7 @@ namespace HelpDeskWeb.Controllers
 
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var ticketStatus = AppDBContext.StatusTicket.Find(id);
